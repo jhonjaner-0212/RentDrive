@@ -1,0 +1,787 @@
+{
+    "info":  {
+                 "name":  "RentDrive - Pruebas de API",
+                 "description":  "Pruebas del ACA de Desarrollo Web. Ejecutar la colección completa y en orden, con el servidor encendido en el puerto 3000.",
+                 "schema":  "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+             },
+    "item":  [
+                 {
+                     "name":  "1. General",
+                     "item":  [
+                                  {
+                                      "name":  "01 Conexión con la base de datos",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Responde 200\u0027, function () {",
+                                                                                    "    pm.response.to.have.status(200);",
+                                                                                    "});",
+                                                                                    "pm.test(\u0027La respuesta es JSON\u0027, function () {",
+                                                                                    "    pm.expect(pm.response.headers.get(\u0027Content-Type\u0027)).to.include(\u0027application/json\u0027);",
+                                                                                    "});",
+                                                                                    "pm.test(\u0027La base de datos está conectada\u0027, function () {",
+                                                                                    "    pm.expect(pm.response.json().estado).to.eql(\u0027conectado\u0027);",
+                                                                                    "});"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    },
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "// Datos distintos en cada ejecución para no chocar con registros anteriores",
+                                                                                    "pm.collectionVariables.set(\u0027sufijo\u0027, Date.now().toString());"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "prerequest"
+                                                    }
+                                                ],
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{base_url}}/api/prueba",
+                                                                  "host":  [
+                                                                               "{{base_url}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "prueba"
+                                                                           ]
+                                                              },
+                                                      "description":  "Comprueba que el servidor y MySQL están funcionando."
+                                                  },
+                                      "response":  [
+
+                                                   ]
+                                  }
+                              ]
+                 },
+                 {
+                     "name":  "2. Vehículos",
+                     "item":  [
+                                  {
+                                      "name":  "02 Crear vehículo",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Responde 201\u0027, function () {",
+                                                                                    "    pm.response.to.have.status(201);",
+                                                                                    "});",
+                                                                                    "pm.test(\u0027La respuesta es JSON\u0027, function () {",
+                                                                                    "    pm.expect(pm.response.headers.get(\u0027Content-Type\u0027)).to.include(\u0027application/json\u0027);",
+                                                                                    "});",
+                                                                                    "pm.test(\u0027Devuelve el id creado\u0027, function () {",
+                                                                                    "    const datos = pm.response.json();",
+                                                                                    "    pm.expect(datos.id_vehiculo).to.be.a(\u0027number\u0027);",
+                                                                                    "    pm.collectionVariables.set(\u0027id_vehiculo\u0027, datos.id_vehiculo);",
+                                                                                    "});"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ],
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{base_url}}/api/vehiculos",
+                                                                  "host":  [
+                                                                               "{{base_url}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "vehiculos"
+                                                                           ]
+                                                              },
+                                                      "description":  "Caso exitoso: crea un vehículo y guarda su id.",
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"marca\": \"Prueba {{sufijo}}\",\n  \"placa\": \"T{{sufijo}}\",\n  \"modelo\": \"2024\",\n  \"precio_hora\": 15000,\n  \"precio_dia\": 120000\n}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               }
+                                                               }
+                                                  },
+                                      "response":  [
+
+                                                   ]
+                                  },
+                                  {
+                                      "name":  "03 Listar vehículos",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Responde 200\u0027, function () {",
+                                                                                    "    pm.response.to.have.status(200);",
+                                                                                    "});",
+                                                                                    "pm.test(\u0027La respuesta es JSON\u0027, function () {",
+                                                                                    "    pm.expect(pm.response.headers.get(\u0027Content-Type\u0027)).to.include(\u0027application/json\u0027);",
+                                                                                    "});",
+                                                                                    "pm.test(\u0027Devuelve una lista con datos\u0027, function () {",
+                                                                                    "    const datos = pm.response.json();",
+                                                                                    "    pm.expect(datos).to.be.an(\u0027array\u0027).that.is.not.empty;",
+                                                                                    "    pm.expect(datos[0]).to.include.all.keys(\u0027id_vehiculo\u0027, \u0027marca\u0027, \u0027placa\u0027, \u0027modelo\u0027, \u0027precio_dia\u0027, \u0027estado\u0027);",
+                                                                                    "});"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ],
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{base_url}}/api/vehiculos",
+                                                                  "host":  [
+                                                                               "{{base_url}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "vehiculos"
+                                                                           ]
+                                                              },
+                                                      "description":  "Comprueba la lista y la estructura de cada vehículo."
+                                                  },
+                                      "response":  [
+
+                                                   ]
+                                  },
+                                  {
+                                      "name":  "04 Consultar vehículo por id",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Responde 200\u0027, function () {",
+                                                                                    "    pm.response.to.have.status(200);",
+                                                                                    "});",
+                                                                                    "pm.test(\u0027La respuesta es JSON\u0027, function () {",
+                                                                                    "    pm.expect(pm.response.headers.get(\u0027Content-Type\u0027)).to.include(\u0027application/json\u0027);",
+                                                                                    "});",
+                                                                                    "pm.test(\u0027Es el vehículo creado y está disponible\u0027, function () {",
+                                                                                    "    const datos = pm.response.json();",
+                                                                                    "    pm.expect(datos.id_vehiculo).to.eql(Number(pm.collectionVariables.get(\u0027id_vehiculo\u0027)));",
+                                                                                    "    pm.expect(datos.estado).to.eql(\u0027disponible\u0027);",
+                                                                                    "});"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ],
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{base_url}}/api/vehiculos/{{id_vehiculo}}",
+                                                                  "host":  [
+                                                                               "{{base_url}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "vehiculos",
+                                                                               "{{id_vehiculo}}"
+                                                                           ]
+                                                              },
+                                                      "description":  "Consulta el vehículo creado en la petición 02."
+                                                  },
+                                      "response":  [
+
+                                                   ]
+                                  },
+                                  {
+                                      "name":  "05 Actualizar vehículo",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Responde 200\u0027, function () {",
+                                                                                    "    pm.response.to.have.status(200);",
+                                                                                    "});",
+                                                                                    "pm.test(\u0027La respuesta es JSON\u0027, function () {",
+                                                                                    "    pm.expect(pm.response.headers.get(\u0027Content-Type\u0027)).to.include(\u0027application/json\u0027);",
+                                                                                    "});",
+                                                                                    "pm.test(\u0027Incluye un mensaje de confirmación\u0027, function () {",
+                                                                                    "    pm.expect(pm.response.json()).to.have.property(\u0027mensaje\u0027);",
+                                                                                    "});"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ],
+                                      "request":  {
+                                                      "method":  "PUT",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{base_url}}/api/vehiculos/{{id_vehiculo}}",
+                                                                  "host":  [
+                                                                               "{{base_url}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "vehiculos",
+                                                                               "{{id_vehiculo}}"
+                                                                           ]
+                                                              },
+                                                      "description":  "Cambia solo el precio por día.",
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"precio_dia\": 135000\n}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               }
+                                                               }
+                                                  },
+                                      "response":  [
+
+                                                   ]
+                                  },
+                                  {
+                                      "name":  "06 Error 400: vehículo sin placa",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Responde 400\u0027, function () {",
+                                                                                    "    pm.response.to.have.status(400);",
+                                                                                    "});",
+                                                                                    "pm.test(\u0027La respuesta es JSON\u0027, function () {",
+                                                                                    "    pm.expect(pm.response.headers.get(\u0027Content-Type\u0027)).to.include(\u0027application/json\u0027);",
+                                                                                    "});",
+                                                                                    "pm.test(\u0027Incluye un mensaje de error\u0027, function () {",
+                                                                                    "    pm.expect(pm.response.json()).to.have.property(\u0027error\u0027);",
+                                                                                    "});"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ],
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{base_url}}/api/vehiculos",
+                                                                  "host":  [
+                                                                               "{{base_url}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "vehiculos"
+                                                                           ]
+                                                              },
+                                                      "description":  "El servidor debe rechazar un vehículo incompleto.",
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"marca\": \"Sin placa\",\n  \"modelo\": \"2024\",\n  \"precio_hora\": 15000,\n  \"precio_dia\": 120000\n}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               }
+                                                               }
+                                                  },
+                                      "response":  [
+
+                                                   ]
+                                  },
+                                  {
+                                      "name":  "07 Error 404: vehículo inexistente",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Responde 404\u0027, function () {",
+                                                                                    "    pm.response.to.have.status(404);",
+                                                                                    "});",
+                                                                                    "pm.test(\u0027La respuesta es JSON\u0027, function () {",
+                                                                                    "    pm.expect(pm.response.headers.get(\u0027Content-Type\u0027)).to.include(\u0027application/json\u0027);",
+                                                                                    "});",
+                                                                                    "pm.test(\u0027Incluye un mensaje de error\u0027, function () {",
+                                                                                    "    pm.expect(pm.response.json()).to.have.property(\u0027error\u0027);",
+                                                                                    "});"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ],
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{base_url}}/api/vehiculos/99999999",
+                                                                  "host":  [
+                                                                               "{{base_url}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "vehiculos",
+                                                                               "99999999"
+                                                                           ]
+                                                              },
+                                                      "description":  "Consulta un id que no existe."
+                                                  },
+                                      "response":  [
+
+                                                   ]
+                                  }
+                              ]
+                 },
+                 {
+                     "name":  "3. Clientes",
+                     "item":  [
+                                  {
+                                      "name":  "08 Crear cliente",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Responde 201\u0027, function () {",
+                                                                                    "    pm.response.to.have.status(201);",
+                                                                                    "});",
+                                                                                    "pm.test(\u0027La respuesta es JSON\u0027, function () {",
+                                                                                    "    pm.expect(pm.response.headers.get(\u0027Content-Type\u0027)).to.include(\u0027application/json\u0027);",
+                                                                                    "});",
+                                                                                    "pm.test(\u0027Devuelve el id creado\u0027, function () {",
+                                                                                    "    const datos = pm.response.json();",
+                                                                                    "    pm.expect(datos.id_cliente).to.be.a(\u0027number\u0027);",
+                                                                                    "    pm.collectionVariables.set(\u0027id_cliente\u0027, datos.id_cliente);",
+                                                                                    "});"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ],
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{base_url}}/api/clientes",
+                                                                  "host":  [
+                                                                               "{{base_url}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "clientes"
+                                                                           ]
+                                                              },
+                                                      "description":  "Caso exitoso: crea un cliente y guarda su id.",
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"nombre\": \"Cliente de prueba\",\n  \"documento\": \"{{sufijo}}\",\n  \"telefono\": \"3000000000\",\n  \"correo\": \"prueba{{sufijo}}@example.com\",\n  \"direccion\": \"Calle 1\"\n}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               }
+                                                               }
+                                                  },
+                                      "response":  [
+
+                                                   ]
+                                  },
+                                  {
+                                      "name":  "09 Error 409: cliente repetido",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Responde 409\u0027, function () {",
+                                                                                    "    pm.response.to.have.status(409);",
+                                                                                    "});",
+                                                                                    "pm.test(\u0027La respuesta es JSON\u0027, function () {",
+                                                                                    "    pm.expect(pm.response.headers.get(\u0027Content-Type\u0027)).to.include(\u0027application/json\u0027);",
+                                                                                    "});",
+                                                                                    "pm.test(\u0027Incluye un mensaje de error\u0027, function () {",
+                                                                                    "    pm.expect(pm.response.json()).to.have.property(\u0027error\u0027);",
+                                                                                    "});"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ],
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{base_url}}/api/clientes",
+                                                                  "host":  [
+                                                                               "{{base_url}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "clientes"
+                                                                           ]
+                                                              },
+                                                      "description":  "Envía otra vez los datos de la petición 08.",
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"nombre\": \"Cliente de prueba\",\n  \"documento\": \"{{sufijo}}\",\n  \"telefono\": \"3000000000\",\n  \"correo\": \"prueba{{sufijo}}@example.com\",\n  \"direccion\": \"Calle 1\"\n}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               }
+                                                               }
+                                                  },
+                                      "response":  [
+
+                                                   ]
+                                  },
+                                  {
+                                      "name":  "10 Actualizar cliente",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Responde 200\u0027, function () {",
+                                                                                    "    pm.response.to.have.status(200);",
+                                                                                    "});",
+                                                                                    "pm.test(\u0027La respuesta es JSON\u0027, function () {",
+                                                                                    "    pm.expect(pm.response.headers.get(\u0027Content-Type\u0027)).to.include(\u0027application/json\u0027);",
+                                                                                    "});",
+                                                                                    "pm.test(\u0027Incluye un mensaje de confirmación\u0027, function () {",
+                                                                                    "    pm.expect(pm.response.json()).to.have.property(\u0027mensaje\u0027);",
+                                                                                    "});"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ],
+                                      "request":  {
+                                                      "method":  "PUT",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{base_url}}/api/clientes/{{id_cliente}}",
+                                                                  "host":  [
+                                                                               "{{base_url}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "clientes",
+                                                                               "{{id_cliente}}"
+                                                                           ]
+                                                              },
+                                                      "description":  "Cambia solo el teléfono.",
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"telefono\": \"3111111111\"\n}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               }
+                                                               }
+                                                  },
+                                      "response":  [
+
+                                                   ]
+                                  },
+                                  {
+                                      "name":  "11 Consultar cliente actualizado",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Responde 200\u0027, function () {",
+                                                                                    "    pm.response.to.have.status(200);",
+                                                                                    "});",
+                                                                                    "pm.test(\u0027La respuesta es JSON\u0027, function () {",
+                                                                                    "    pm.expect(pm.response.headers.get(\u0027Content-Type\u0027)).to.include(\u0027application/json\u0027);",
+                                                                                    "});",
+                                                                                    "pm.test(\u0027El teléfono quedó actualizado\u0027, function () {",
+                                                                                    "    pm.expect(pm.response.json().telefono).to.eql(\u00273111111111\u0027);",
+                                                                                    "});"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ],
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{base_url}}/api/clientes/{{id_cliente}}",
+                                                                  "host":  [
+                                                                               "{{base_url}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "clientes",
+                                                                               "{{id_cliente}}"
+                                                                           ]
+                                                              },
+                                                      "description":  "Confirma que el cambio se guardó en la base de datos."
+                                                  },
+                                      "response":  [
+
+                                                   ]
+                                  },
+                                  {
+                                      "name":  "12 Error 400: cliente sin documento",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Responde 400\u0027, function () {",
+                                                                                    "    pm.response.to.have.status(400);",
+                                                                                    "});",
+                                                                                    "pm.test(\u0027La respuesta es JSON\u0027, function () {",
+                                                                                    "    pm.expect(pm.response.headers.get(\u0027Content-Type\u0027)).to.include(\u0027application/json\u0027);",
+                                                                                    "});",
+                                                                                    "pm.test(\u0027Incluye un mensaje de error\u0027, function () {",
+                                                                                    "    pm.expect(pm.response.json()).to.have.property(\u0027error\u0027);",
+                                                                                    "});"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ],
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{base_url}}/api/clientes",
+                                                                  "host":  [
+                                                                               "{{base_url}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "clientes"
+                                                                           ]
+                                                              },
+                                                      "description":  "El servidor debe rechazar un cliente incompleto.",
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"nombre\": \"Sin documento\"\n}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               }
+                                                               }
+                                                  },
+                                      "response":  [
+
+                                                   ]
+                                  }
+                              ]
+                 },
+                 {
+                     "name":  "4. Eliminación",
+                     "item":  [
+                                  {
+                                      "name":  "13 Eliminar cliente",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Responde 200\u0027, function () {",
+                                                                                    "    pm.response.to.have.status(200);",
+                                                                                    "});",
+                                                                                    "pm.test(\u0027La respuesta es JSON\u0027, function () {",
+                                                                                    "    pm.expect(pm.response.headers.get(\u0027Content-Type\u0027)).to.include(\u0027application/json\u0027);",
+                                                                                    "});",
+                                                                                    "pm.test(\u0027Incluye un mensaje de confirmación\u0027, function () {",
+                                                                                    "    pm.expect(pm.response.json()).to.have.property(\u0027mensaje\u0027);",
+                                                                                    "});"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ],
+                                      "request":  {
+                                                      "method":  "DELETE",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{base_url}}/api/clientes/{{id_cliente}}",
+                                                                  "host":  [
+                                                                               "{{base_url}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "clientes",
+                                                                               "{{id_cliente}}"
+                                                                           ]
+                                                              },
+                                                      "description":  "Borra el cliente de prueba."
+                                                  },
+                                      "response":  [
+
+                                                   ]
+                                  },
+                                  {
+                                      "name":  "14 Eliminar vehículo",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Responde 200\u0027, function () {",
+                                                                                    "    pm.response.to.have.status(200);",
+                                                                                    "});",
+                                                                                    "pm.test(\u0027La respuesta es JSON\u0027, function () {",
+                                                                                    "    pm.expect(pm.response.headers.get(\u0027Content-Type\u0027)).to.include(\u0027application/json\u0027);",
+                                                                                    "});",
+                                                                                    "pm.test(\u0027Incluye un mensaje de confirmación\u0027, function () {",
+                                                                                    "    pm.expect(pm.response.json()).to.have.property(\u0027mensaje\u0027);",
+                                                                                    "});"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ],
+                                      "request":  {
+                                                      "method":  "DELETE",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{base_url}}/api/vehiculos/{{id_vehiculo}}",
+                                                                  "host":  [
+                                                                               "{{base_url}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "vehiculos",
+                                                                               "{{id_vehiculo}}"
+                                                                           ]
+                                                              },
+                                                      "description":  "Borra el vehículo de prueba."
+                                                  },
+                                      "response":  [
+
+                                                   ]
+                                  },
+                                  {
+                                      "name":  "15 Error 404: vehículo eliminado",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Responde 404\u0027, function () {",
+                                                                                    "    pm.response.to.have.status(404);",
+                                                                                    "});",
+                                                                                    "pm.test(\u0027La respuesta es JSON\u0027, function () {",
+                                                                                    "    pm.expect(pm.response.headers.get(\u0027Content-Type\u0027)).to.include(\u0027application/json\u0027);",
+                                                                                    "});",
+                                                                                    "pm.test(\u0027Incluye un mensaje de error\u0027, function () {",
+                                                                                    "    pm.expect(pm.response.json()).to.have.property(\u0027error\u0027);",
+                                                                                    "});"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ],
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{base_url}}/api/vehiculos/{{id_vehiculo}}",
+                                                                  "host":  [
+                                                                               "{{base_url}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "vehiculos",
+                                                                               "{{id_vehiculo}}"
+                                                                           ]
+                                                              },
+                                                      "description":  "Confirma que el vehículo ya no existe."
+                                                  },
+                                      "response":  [
+
+                                                   ]
+                                  }
+                              ]
+                 }
+             ],
+    "variable":  [
+                     {
+                         "key":  "base_url",
+                         "value":  "http://localhost:3000"
+                     },
+                     {
+                         "key":  "sufijo",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "id_vehiculo",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "id_cliente",
+                         "value":  ""
+                     }
+                 ]
+}
