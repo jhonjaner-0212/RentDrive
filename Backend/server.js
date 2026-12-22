@@ -1,3 +1,9 @@
+/**
+ * Punto de entrada principal - RentDrive API
+ * -----------------------------------------------------------------------------
+ * Configura el servidor Express, middlewares globales, el montaje de rutas
+ * de la API REST y la verificación de conexión a MySQL.
+ */
 
 const express = require("express");
 const cors = require("cors");
@@ -6,9 +12,18 @@ const pool = require("./db");
 const app = express();
 const PORT = 3000;
 
+// =============================================================================
+// 1. Middlewares globales
+// =============================================================================
+// Habilita CORS para permitir peticiones desde clientes externos (frontend web/móvil)
 app.use(cors());
+//Parsea automáticamente el cuerpo de las peticiones con formato JSON (req.body)
 app.use(express.json());
 
+
+// =============================================================================
+// 2. Registro de rutas de la API
+// =============================================================================
 const vehiculoRoutes = require("./routes/vehiculoRoutes");
 app.use("/api/vehiculos", vehiculoRoutes);
 
@@ -25,7 +40,14 @@ const pagoRoutes = require("./routes/pagoRoutes");
 app.use("/api/pagos", pagoRoutes);
 
 
-
+// =============================================================================
+// 3. Endpoint de diagnóstico (Health Check)
+// =============================================================================
+/**
+ * GET /api/prueba
+ * Verifica que el servidor y el pool de conexiones a MySQL estén operativos.
+ * Útil para comprobar rápidamente la configuración del entorno local.
+ */
 app.get("/api/prueba", async (req, res) =>{
     try{
         const [tablas] = await pool.query("SHOW TABLES");
@@ -44,6 +66,9 @@ app.get("/api/prueba", async (req, res) =>{
     }
 });
 
+// =============================================================================
+// 4. Arranque del servidor
+// =============================================================================
 app.listen(PORT, () =>{
     console.log(`Servidor Corriendo en http://localhost:${PORT}`);
 });
