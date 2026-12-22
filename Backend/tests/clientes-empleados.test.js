@@ -17,17 +17,20 @@ const pedir = async (ruta, method = "GET", cuerpo) => {
 const casos = [
     {
         recurso: "clientes", id: "id_cliente",
-        nombre: "nombre", documento: "documento", correo: "correo"
+        nombre: "nombre", documento: "documento", correo: "correo",
+        otros: { telefono: "3001234567", direccion: "Calle 1" }
     },
     {
         recurso: "empleados", id: "id_empleado",
-        nombre: "nombre_empleado", documento: "documento_empleado", correo: "correo_empleado"
+        nombre: "nombre_empleado", documento: "documento_empleado", correo: "correo_empleado",
+        otros: { telefono_empleado: "3001234567", direccion_empleado: "Calle 1", cargo: "Asesor" }
     }
 ];
 
 for (const c of casos) {
     test(`${c.recurso}: CRUD, validación y duplicados`, async (t) => {
         const registro = {
+            ...c.otros,
             [c.nombre]: "Persona de Prueba",
             [c.documento]: `T${unico}`,
             [c.correo]: `prueba${unico}@example.com`
