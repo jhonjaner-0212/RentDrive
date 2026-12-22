@@ -1,7 +1,20 @@
 
+/**
+ * Controlador de Vehículos - RentDrive API
+ * -----------------------------------------------------------------------------
+ * Gestiona el inventario de la flota y sus tarifas base.
+ * Reglas de integridad:
+ *   - `placa` se normaliza en mayúsculas y es UNIQUE en BD (conflicto -> HTTP 409).
+ *   - `precio_hora` y `precio_dia` deben ser estrictamente > 0 (CHECK en MySQL).
+ *   - `estado` inicia en 'disponible' si no se especifica al crear.
+ */
+
 const pool = require("../db");
 
-// 1. Listar todos los vehículos
+/**
+ * GET /vehiculos
+ * Lista la flota. Soporta filtrado opcional por query param (?estado=disponible).
+ */
 const listarVehiculos = async (req, res) => {
     try {
         const { estado } = req.query;
@@ -24,7 +37,10 @@ const listarVehiculos = async (req, res) => {
     }
 };
 
-// 2. Obtener un vehículo por ID
+/**
+ * GET /vehiculos/:id
+ * Consulta un vehículo específico por su ID.
+ */
 const obtenerVehiculoPorId = async (req, res) => {
     try {
         const { id } = req.params;
@@ -44,7 +60,10 @@ const obtenerVehiculoPorId = async (req, res) => {
     }
 };
 
-// 3. Crear un vehículo nuevo
+/**
+ * POST /vehiculos
+ * Registra una nueva unidad validando campos obligatorios y tarifas > 0.
+ */
 const crearVehiculo = async (req, res) => {
     try {
         const { marca, placa, modelo, precio_hora, precio_dia, estado } = req.body;
@@ -55,12 +74,25 @@ const crearVehiculo = async (req, res) => {
             });
         }
 
-        const estadoFinal = estado || "disponible";
+        if (Number(precio_hora) <= 0 || Number(precio_dia) <= 0) {
+            return res.status(400).json({
+                error: "Los precios por hora y por día deben ser mayores a 0"
+            });
+        }
+
+        const estadoFinal = estado ? String(estado).trim() : "disponible";
 
         const [resultado] = await pool.query(
             `INSERT INTO vehiculo (marca, placa, modelo, precio_hora, precio_dia, estado)
-        VALUES (?, ?, ?, ?, ?, ?)`,
-            [marca.trim(), placa.trim().toUpperCase(), modelo, precio_hora, precio_dia, estadoFinal]
+             VALUES (?, ?, ?, ?, ?, ?)`,
+            [
+                String(marca).trim(),
+                String(placa).trim().toUpperCase(),
+                String(modelo).trim(),
+                precio_hora,
+                precio_dia,
+                estadoFinal
+            ]
         );
 
         res.status(201).json({
@@ -76,11 +108,27 @@ const crearVehiculo = async (req, res) => {
     }
 };
 
-// 4. Actualizar un vehículo por ID
+/**
+ * PUT /vehiculos/:id
+ * Actualización parcial o total de un vehículo, validando que las tarifas sigan siendo > 0.
+ */
 const actualizarVehiculo = async (req, res) => {
     try {
         const { id } = req.params;
         const { marca, placa, modelo, precio_hora, precio_dia, estado } = req.body;
+
+        if (
+            marca === undefined &&
+            placa === undefined &&
+            modelo === undefined &&
+            precio_hora === undefined &&
+            precio_dia === undefined &&
+            estado === undefined
+        ) {
+            return res.status(400).json({
+                error: "Debes enviar al menos un campo para actualizar"
+            });
+        }
 
         const [actual] = await pool.query(
             "SELECT * FROM vehiculo WHERE id_vehiculo = ?",
@@ -92,17 +140,29 @@ const actualizarVehiculo = async (req, res) => {
         }
 
         const v = actual[0];
-        const nuevaMarca = marca !== undefined ? marca.trim() : v.marca;
-        const nuevaPlaca = placa !== undefined ? placa.trim().toUpperCase() : v.placa;
-        const nuevoModelo = modelo !== undefined ? modelo : v.modelo;
+        const nuevaMarca = marca !== undefined ? String(marca).trim() : v.marca;
+        const nuevaPlaca = placa !== undefined ? String(placa).trim().toUpperCase() : v.placa;
+        const nuevoModelo = modelo !== undefined ? String(modelo).trim() : v.modelo;
         const nuevoPrecioHora = precio_hora !== undefined ? precio_hora : v.precio_hora;
         const nuevoPrecioDia = precio_dia !== undefined ? precio_dia : v.precio_dia;
-        const nuevoEstado = estado !== undefined ? estado : v.estado;
+        const nuevoEstado = estado !== undefined ? String(estado).trim() : v.estado;
+
+        if (!nuevaMarca || !nuevaPlaca || !nuevoModelo || !nuevoEstado) {
+            return res.status(400).json({
+                error: "Los campos obligatorios no pueden quedar vacíos"
+            });
+        }
+
+        if (Number(nuevoPrecioHora) <= 0 || Number(nuevoPrecioDia) <= 0) {
+            return res.status(400).json({
+                error: "Los precios por hora y por día deben ser mayores a 0"
+            });
+        }
 
         await pool.query(
             `UPDATE vehiculo
-        SET marca = ?, placa = ?, modelo = ?, precio_hora = ?, precio_dia = ?, estado = ?
-        WHERE id_vehiculo = ?`,
+             SET marca = ?, placa = ?, modelo = ?, precio_hora = ?, precio_dia = ?, estado = ?
+             WHERE id_vehiculo = ?`,
             [nuevaMarca, nuevaPlaca, nuevoModelo, nuevoPrecioHora, nuevoPrecioDia, nuevoEstado, id]
         );
 
@@ -116,7 +176,10 @@ const actualizarVehiculo = async (req, res) => {
     }
 };
 
-// 5. Eliminar un vehículo por ID
+/**
+ * DELETE /vehiculos/:id
+ * Elimina un vehículo siempre que no tenga historial de alquileres.
+ */
 const eliminarVehiculo = async (req, res) => {
     try {
         const { id } = req.params;

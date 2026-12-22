@@ -1,8 +1,20 @@
 
+/**
+ * Controlador de Empleados - RentDrive API
+ * -----------------------------------------------------------------------------
+ * Administra el personal operativo habilitado para gestionar alquileres.
+ * Reglas de integridad:
+ *   - Todos los campos son NOT NULL en BD.
+ *   - `documento_empleado` y `correo_empleado` son UNIQUE (conflicto -> HTTP 409).
+ *   - No se permite eliminar empleados con alquileres asignados (FK -> HTTP 409).
+ */
 
 const pool = require("../db");
 
-// 1. Listar todos los empleados
+/**
+ * GET /empleados
+ * Lista todos los empleados ordenados del más reciente al más antiguo.
+ */
 const listarEmpleados = async (req, res) => {
     try {
         const [filas] = await pool.query(
@@ -10,12 +22,15 @@ const listarEmpleados = async (req, res) => {
         );
         res.json(filas);
     } catch (error) {
-        console.error("Error al listar empleado:", error);
-        res.status(500).json({ error: "Error al obtener los empleado" });
+        console.error("Error al listar empleados:", error);
+        res.status(500).json({ error: "Error al obtener los empleados" });
     }
 };
 
-// 2. Obtener un empleado por ID
+/**
+ * GET /empleados/:id
+ * Obtiene el detalle de un empleado por su ID.
+ */
 const obtenerEmpleadoPorId = async (req, res) => {
     try {
         const { id } = req.params;
@@ -35,27 +50,44 @@ const obtenerEmpleadoPorId = async (req, res) => {
     }
 };
 
-// 3. Crear un empleado nuevo
+/**
+ * POST /empleados
+ * Registra un nuevo empleado validando que no falten campos obligatorios.
+ */
 const crearEmpleado = async (req, res) => {
     try {
-        const { nombre_empleado, documento_empleado, telefono_empleado, direccion_empleado, correo_empleado, cargo } = req.body;
+        const {
+            nombre_empleado,
+            documento_empleado,
+            telefono_empleado,
+            correo_empleado,
+            direccion_empleado,
+            cargo
+        } = req.body;
 
-        if (!nombre_empleado || !documento_empleado) {
+        if (
+            !nombre_empleado ||
+            !documento_empleado ||
+            !telefono_empleado ||
+            !correo_empleado ||
+            !direccion_empleado ||
+            !cargo
+        ) {
             return res.status(400).json({
-                error: "Faltan campos obligatorios (nombre, documento)"
+                error: "Faltan campos obligatorios (nombre_empleado, documento_empleado, telefono_empleado, correo_empleado, direccion_empleado, cargo)"
             });
         }
 
         const [resultado] = await pool.query(
             `INSERT INTO empleados (nombre_empleado, documento_empleado, telefono_empleado, correo_empleado, direccion_empleado, cargo)
-        VALUES (?, ?, ?, ?, ?, ?)`,
+            VALUES (?, ?, ?, ?, ?, ?)`,
             [
-                nombre_empleado.trim(),
+                String(nombre_empleado).trim(),
                 String(documento_empleado).trim(),
-                telefono_empleado ? String(telefono_empleado).trim() : null,
-                correo_empleado ? correo_empleado.trim() : null,
-                direccion_empleado ? direccion_empleado.trim() : null,
-                cargo ? String(cargo).trim(): null
+                String(telefono_empleado).trim(),
+                String(correo_empleado).trim(),
+                String(direccion_empleado).trim(),
+                String(cargo).trim()
             ]
         );
 
@@ -66,17 +98,42 @@ const crearEmpleado = async (req, res) => {
     } catch (error) {
         console.error("Error al crear empleado:", error);
         if (error.code === "ER_DUP_ENTRY") {
-            return res.status(409).json({ error: "Ya existe un empleado con ese documento" });
+            return res.status(409).json({
+                error: "Ya existe un empleado con ese documento o correo"
+            });
         }
         res.status(500).json({ error: "Error al registrar el empleado" });
     }
 };
 
-// 4. Actualizar un empleado por ID
+/**
+ * PUT /empleados/:id
+ * Actualización parcial o total de un empleado preservando campos omitidos.
+ */
 const actualizarEmpleado = async (req, res) => {
     try {
         const { id } = req.params;
-        const { nombre_empleado, documento_empleado, telefono_empleado, correo_empleado, direccion_empleado, cargo } = req.body;
+        const {
+            nombre_empleado,
+            documento_empleado,
+            telefono_empleado,
+            correo_empleado,
+            direccion_empleado,
+            cargo
+        } = req.body;
+
+        if (
+            nombre_empleado === undefined &&
+            documento_empleado === undefined &&
+            telefono_empleado === undefined &&
+            correo_empleado === undefined &&
+            direccion_empleado === undefined &&
+            cargo === undefined
+        ) {
+            return res.status(400).json({
+                error: "Debes enviar al menos un campo para actualizar"
+            });
+        }
 
         const [actual] = await pool.query(
             "SELECT * FROM empleados WHERE id_empleado = ?",
@@ -88,17 +145,30 @@ const actualizarEmpleado = async (req, res) => {
         }
 
         const c = actual[0];
-        const nuevoNombre = nombre_empleado !== undefined ? nombre_empleado.trim() : c.nombre_empleado;
+        const nuevoNombre = nombre_empleado !== undefined ? String(nombre_empleado).trim() : c.nombre_empleado;
         const nuevoDocumento = documento_empleado !== undefined ? String(documento_empleado).trim() : c.documento_empleado;
         const nuevoTelefono = telefono_empleado !== undefined ? String(telefono_empleado).trim() : c.telefono_empleado;
-        const nuevoCorreo = correo_empleado !== undefined ? correo_empleado.trim() : c.correo_empleado;
-        const nuevaDireccion = direccion_empleado !== undefined ? direccion_empleado.trim() : c.direccion_empleado;
-        const nuevoCargo = cargo !== undefined ? cargo.trim() : c.cargo;
+        const nuevoCorreo = correo_empleado !== undefined ? String(correo_empleado).trim() : c.correo_empleado;
+        const nuevaDireccion = direccion_empleado !== undefined ? String(direccion_empleado).trim() : c.direccion_empleado;
+        const nuevoCargo = cargo !== undefined ? String(cargo).trim() : c.cargo;
+
+        if (
+            !nuevoNombre ||
+            !nuevoDocumento ||
+            !nuevoTelefono ||
+            !nuevoCorreo ||
+            !nuevaDireccion ||
+            !nuevoCargo
+        ) {
+            return res.status(400).json({
+                error: "Los campos obligatorios no pueden quedar vacíos"
+            });
+        }
 
         await pool.query(
             `UPDATE empleados
-        SET nombre_empleado = ?, documento_empleado = ?, telefono_empleado = ?, correo_empleado = ?, direccion_empleado = ?, cargo = ?
-        WHERE id_empleado = ?`,
+            SET nombre_empleado = ?, documento_empleado = ?, telefono_empleado = ?, correo_empleado = ?, direccion_empleado = ?, cargo = ?
+            WHERE id_empleado = ?`,
             [nuevoNombre, nuevoDocumento, nuevoTelefono, nuevoCorreo, nuevaDireccion, nuevoCargo, id]
         );
 
@@ -106,13 +176,18 @@ const actualizarEmpleado = async (req, res) => {
     } catch (error) {
         console.error("Error al actualizar empleado:", error);
         if (error.code === "ER_DUP_ENTRY") {
-            return res.status(409).json({ error: "Ese documento ya está registrado en otro empleado" });
+            return res.status(409).json({
+                error: "Ese documento o correo ya está registrado en otro empleado"
+            });
         }
         res.status(500).json({ error: "Error al actualizar el empleado" });
     }
 };
 
-// 5. Eliminar un empleado por ID
+/**
+ * DELETE /empleados/:id
+ * Elimina un empleado si no tiene registros vinculados en la tabla `alquiler`.
+ */
 const eliminarEmpleado = async (req, res) => {
     try {
         const { id } = req.params;
@@ -144,4 +219,3 @@ module.exports = {
     actualizarEmpleado,
     eliminarEmpleado
 };
-

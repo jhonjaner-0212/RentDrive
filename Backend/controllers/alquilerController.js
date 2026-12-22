@@ -1,24 +1,42 @@
 
+/**
+ * Controlador de Alquileres - RentDrive API
+ * -----------------------------------------------------------------------------
+ * Administra los contratos y reservas de vehículos.
+ * Reglas de integridad:
+ *   - `id_empleado` admite NULL para soportar reservas autogestionadas (web/app).
+ *   - `total` admite 0 (cortesías/descuentos 100%), por lo que se valida con
+ *     `undefined` y `null` en lugar de `!total`.
+ *   - `fecha_fin` debe ser posterior a `fecha_inicio` (CHECK en MySQL).
+ */
 
 const pool = require("../db");
 
-// 1. LISTAR ALQUILERES
+/**
+ * GET /alquileres
+ * Lista todos los alquileres registrados.
+ */
 const listarAlquileres = async (req, res) => {
     try {
         const [filas] = await pool.query("SELECT * FROM alquiler");
         res.json(filas);
     } catch (error) {
+        console.error("Error al listar alquileres:", error);
         res.status(500).json({ error: "Error al listar alquileres" });
     }
 };
 
-// 2. BUSCAR ALQUILER
+/**
+ * GET /alquileres/:id
+ * Obtiene un contrato de alquiler por su ID.
+ */
 const obtenerAlquilerPorId = async (req, res) => {
     try {
         const { id } = req.params;
 
         const [filas] = await pool.query(
-            "SELECT * FROM alquiler WHERE id_alquiler = ?", [id]
+            "SELECT * FROM alquiler WHERE id_alquiler = ?",
+            [id]
         );
 
         if (filas.length === 0) {
@@ -27,11 +45,15 @@ const obtenerAlquilerPorId = async (req, res) => {
 
         res.json(filas[0]);
     } catch (error) {
+        console.error("Error al buscar alquiler:", error);
         res.status(500).json({ error: "Error al buscar alquiler" });
     }
 };
 
-// 3. CREAR ALQUILER
+/**
+ * POST /alquileres
+ * Registra un nuevo alquiler. Asigna 'activo' como estado por defecto si no se envía.
+ */
 const crearAlquiler = async (req, res) => {
     try {
         const {
@@ -44,10 +66,22 @@ const crearAlquiler = async (req, res) => {
             id_vehiculo
         } = req.body;
 
+        if (
+            !fecha_inicio ||
+            !fecha_fin ||
+            total === undefined ||
+            total === null ||
+            !id_cliente ||
+            !id_vehiculo
+        ) {
+            return res.status(400).json({
+                error: "Faltan datos obligatorios (fecha_inicio, fecha_fin, total, id_cliente, id_vehiculo)."
+            });
+        }
+
         await pool.query(
             `INSERT INTO alquiler
-            (estado, fecha_inicio, fecha_fin, total,
-            id_empleado, id_cliente, id_vehiculo)
+            (estado, fecha_inicio, fecha_fin, total, id_empleado, id_cliente, id_vehiculo)
             VALUES (?, ?, ?, ?, ?, ?, ?)`,
             [
                 estado || "activo",
@@ -64,16 +98,18 @@ const crearAlquiler = async (req, res) => {
             mensaje: "Alquiler registrado correctamente"
         });
     } catch (error) {
-        console.error(error);
+        console.error("Error al registrar alquiler:", error);
         res.status(500).json({ error: "Error al registrar alquiler" });
     }
 };
 
-// 4. ACTUALIZAR ALQUILER
+/**
+ * PUT /alquileres/:id
+ * Actualiza un alquiler existente. Exige todos los campos obligatorios en el body.
+ */
 const actualizarAlquiler = async (req, res) => {
     try {
         const { id } = req.params;
-
         const {
             estado,
             fecha_inicio,
@@ -83,6 +119,20 @@ const actualizarAlquiler = async (req, res) => {
             id_cliente,
             id_vehiculo
         } = req.body;
+
+        if (
+            !estado ||
+            !fecha_inicio ||
+            !fecha_fin ||
+            total === undefined ||
+            total === null ||
+            !id_cliente ||
+            !id_vehiculo
+        ) {
+            return res.status(400).json({
+                error: "Faltan datos obligatorios (estado, fecha_inicio, fecha_fin, total, id_cliente, id_vehiculo)."
+            });
+        }
 
         const [resultado] = await pool.query(
             `UPDATE alquiler SET
@@ -112,17 +162,22 @@ const actualizarAlquiler = async (req, res) => {
 
         res.json({ mensaje: "Alquiler actualizado correctamente" });
     } catch (error) {
+        console.error("Error al actualizar alquiler:", error);
         res.status(500).json({ error: "Error al actualizar alquiler" });
     }
 };
 
-// 5. ELIMINAR ALQUILER
+/**
+ * DELETE /alquileres/:id
+ * Elimina un alquiler si no tiene pagos asociados (integridad referencial).
+ */
 const eliminarAlquiler = async (req, res) => {
     try {
         const { id } = req.params;
 
         const [resultado] = await pool.query(
-            "DELETE FROM alquiler WHERE id_alquiler = ?", [id]
+            "DELETE FROM alquiler WHERE id_alquiler = ?",
+            [id]
         );
 
         if (resultado.affectedRows === 0) {
@@ -131,6 +186,7 @@ const eliminarAlquiler = async (req, res) => {
 
         res.json({ mensaje: "Alquiler eliminado correctamente" });
     } catch (error) {
+        console.error("Error al eliminar alquiler:", error);
         res.status(500).json({
             error: "No se puede eliminar el alquiler. Puede tener pagos asociados."
         });
