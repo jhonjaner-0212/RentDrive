@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RentDrive - Clientes</title>
+    <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+    <header>
+        <h1>RentDrive</h1>
+        <nav><a href="clientes.html" aria-current="page">Clientes</a><a href="empleados.html">Empleados</a></nav>
+    </header>
+
+    <main>
+        <div id="mensaje" role="status" hidden></div>
+
+        <section class="tarjeta">
+            <h2 id="titulo-formulario">Registrar cliente</h2>
+            <form id="formulario" novalidate>
+                <div class="campos">
+                    <div>
+                        <label for="nombre">Nombre *</label>
+                        <input id="nombre" name="nombre" type="text" maxlength="100" autocomplete="off">
+                        <span class="error" id="error-nombre"></span>
+                    </div>
+                    <div>
+                        <label for="documento">Documento *</label>
+                        <input id="documento" name="documento" type="text" maxlength="20" autocomplete="off">
+                        <span class="error" id="error-documento"></span>
+                    </div>
+                    <div>
+                        <label for="telefono">Teléfono *</label>
+                        <input id="telefono" name="telefono" type="tel" maxlength="15" autocomplete="off">
+                        <span class="error" id="error-telefono"></span>
+                    </div>
+                    <div>
+                        <label for="correo">Correo *</label>
+                        <input id="correo" name="correo" type="email" maxlength="100" autocomplete="off">
+                        <span class="error" id="error-correo"></span>
+                    </div>
+                    <div>
+                        <label for="direccion">Dirección *</label>
+                        <input id="direccion" name="direccion" type="text" maxlength="100" autocomplete="off">
+                        <span class="error" id="error-direccion"></span>
+                    </div>
+                </div>
+                <div class="acciones">
+                    <button type="submit" id="guardar">Guardar</button>
+                    <button type="button" id="cancelar" class="secundario" hidden>Cancelar</button>
+                </div>
+            </form>
+        </section>
+
+        <section class="tarjeta">
+            <h2>Clientes registrados</h2>
+            <input id="buscar" type="search" placeholder="Buscar..." aria-label="Buscar">
+            <div class="tabla-contenedor">
+                <table id="tabla">
+                    <thead><tr><th>Nombre</th><th>Documento</th><th>Teléfono</th><th>Correo</th><th>Dirección</th><th>Acciones</th></tr></thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <script src="js/api.js"></script>
+    <script src="js/validaciones.js"></script>
+    <script src="js/gestion.js"></script>
+    <script src="js/clientes.js"></script>
+</body>
+</html>
