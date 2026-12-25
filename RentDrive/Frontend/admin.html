@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>RentDrive · Administración de reservas</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="cabecera"><div class="contenedor cabecera__interior">
+    <a class="logo" href="./"><span>RentDrive · Administración</span></a>
+    <nav aria-label="Principal"><ul class="nav"><li><a href="./">Ir al catálogo</a></li></ul></nav>
+  </div></header>
+
+  <main class="contenedor admin">
+    <h1>Reservas</h1>
+    <p class="res-intro">Panel del personal: verifica los datos del cliente, registra la entrega y la devolución. Requiere la clave <code>ADMIN_KEY</code> configurada en el servidor.</p>
+    <form id="form-admin" class="admin__barra">
+      <div class="campo"><label for="clave">Clave de administración</label><input type="password" id="clave" autocomplete="off" required></div>
+      <button type="submit" class="btn btn--primario">Cargar reservas</button>
+      <button type="button" id="btn-recargar" class="btn btn--secundario" disabled>Actualizar</button>
+    </form>
+    <p id="msg" class="aviso-error" role="alert" hidden></p>
+    <p id="ok" class="aviso aviso--ok" role="status" hidden></p>
+    <div class="tabla-scroll"><table class="tabla">
+      <caption class="visualmente-oculto">Reservas registradas</caption>
+      <thead><tr><th scope="col">Reserva</th><th scope="col">Cliente (verificar)</th><th scope="col">Vehículo</th><th scope="col">Periodo</th><th scope="col">Total</th><th scope="col">Estado</th><th scope="col">Acciones</th></tr></thead>
+      <tbody id="filas"><tr><td colspan="7">Ingresa la clave para ver las reservas.</td></tr></tbody>
+    </table></div>
+  </main>
+  <script src="js/admin.js" defer></script>
+</body>
+</html>
