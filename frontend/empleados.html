@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RentDrive - Empleados</title>
+    <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+    <header>
+        <h1>RentDrive</h1>
+        <nav><a href="clientes.html">Clientes</a><a href="empleados.html" aria-current="page">Empleados</a></nav>
+    </header>
+
+    <main>
+        <div id="mensaje" role="status" hidden></div>
+
+        <section class="tarjeta">
+            <h2 id="titulo-formulario">Registrar empleado</h2>
+            <form id="formulario" novalidate>
+                <div class="campos">
+                    <div>
+                        <label for="nombre_empleado">Nombre *</label>
+                        <input id="nombre_empleado" name="nombre_empleado" type="text" maxlength="100" autocomplete="off">
+                        <span class="error" id="error-nombre_empleado"></span>
+                    </div>
+                    <div>
+                        <label for="documento_empleado">Documento *</label>
+                        <input id="documento_empleado" name="documento_empleado" type="text" maxlength="20" autocomplete="off">
+                        <span class="error" id="error-documento_empleado"></span>
+                    </div>
+                    <div>
+                        <label for="telefono_empleado">Teléfono *</label>
+                        <input id="telefono_empleado" name="telefono_empleado" type="tel" maxlength="15" autocomplete="off">
+                        <span class="error" id="error-telefono_empleado"></span>
+                    </div>
+                    <div>
+                        <label for="correo_empleado">Correo *</label>
+                        <input id="correo_empleado" name="correo_empleado" type="email" maxlength="100" autocomplete="off">
+                        <span class="error" id="error-correo_empleado"></span>
+                    </div>
+                    <div>
+                        <label for="direccion_empleado">Dirección *</label>
+                        <input id="direccion_empleado" name="direccion_empleado" type="text" maxlength="100" autocomplete="off">
+                        <span class="error" id="error-direccion_empleado"></span>
+                    </div>
+                    <div>
+                        <label for="cargo">Cargo *</label>
+                        <input id="cargo" name="cargo" type="text" maxlength="100" autocomplete="off">
+                        <span class="error" id="error-cargo"></span>
+                    </div>
+                </div>
+                <div class="acciones">
+                    <button type="submit" id="guardar">Guardar</button>
+                    <button type="button" id="cancelar" class="secundario" hidden>Cancelar</button>
+                </div>
+            </form>
+        </section>
+
+        <section class="tarjeta">
+            <h2>Empleados registrados</h2>
+            <input id="buscar" type="search" placeholder="Buscar..." aria-label="Buscar">
+            <div class="tabla-contenedor">
+                <table id="tabla">
+                    <thead><tr><th>Nombre</th><th>Documento</th><th>Teléfono</th><th>Correo</th><th>Dirección</th><th>Cargo</th><th>Acciones</th></tr></thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <script src="js/api.js"></script>
+    <script src="js/validaciones.js"></script>
+    <script src="js/gestion.js"></script>
+    <script src="js/empleados.js"></script>
+</body>
+</html>
