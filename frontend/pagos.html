@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RentDrive - Pagos</title>
+    <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+    <header>
+        <h1>RentDrive</h1>
+        <nav><a href="./">Vehículos</a><a href="./#mi-reserva">Mi reserva</a><a href="alquileres.html">Alquileres</a><a href="clientes.html">Clientes</a><a href="empleados.html">Empleados</a><a href="pagos.html" aria-current="page">Pagos</a><a href="admin.html">Administrar reservas</a></nav>
+    </header>
+
+    <main>
+        <div id="mensaje" role="status" hidden></div>
+        <section class="tarjeta">
+            <h2>Pagos registrados</h2>
+            <div class="tabla-contenedor">
+                <table id="tabla">
+                    <thead><tr><th>N.º</th><th>Alquiler</th><th>Valor</th><th>Método</th><th>Fecha</th><th>Estado</th></tr></thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <script src="js/api.js"></script>
+    <script src="js/pagos.js"></script>
+</body>
+</html>

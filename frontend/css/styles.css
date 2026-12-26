@@ -64,7 +64,8 @@ ul { padding: 0; list-style: none; }
 .cabecera__interior { display: flex; align-items: center; justify-content: space-between; min-height: 3.5rem; }
 .logo { display: inline-flex; align-items: center; gap: .55rem; color: #fff; text-decoration: none; font-weight: 700; font-size: 1.2rem; letter-spacing: .2px; }
 .logo__icono { color: var(--c-primario); }
-.nav { display: flex; gap: 1rem; }
+.cabecera__interior { flex-wrap: wrap; }
+.nav { display: flex; flex-wrap: wrap; gap: .25rem 1rem; }
 .nav a { color: #cbd5e6; text-decoration: none; padding: .4rem .2rem; border-bottom: 2px solid transparent; }
 .nav a:hover, .nav a[aria-current] { color: #fff; border-bottom-color: #60a5fa; }
 

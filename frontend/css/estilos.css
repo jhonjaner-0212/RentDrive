@@ -56,3 +56,5 @@ table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
 th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #e4e9ee; }
 td .acciones { margin: 0; }
 #buscar { max-width: 320px; margin-bottom: 12px; }
+
+nav { display: flex; flex-wrap: wrap; gap: 6px 0; }
