@@ -1,5 +1,5 @@
 // Comunicación con el backend
-const URL_API = "http://localhost:3000/api";
+const URL_API = location.protocol === "file:" ? "http://localhost:3000/api" : "/api";
 
 async function api(ruta, metodo = "GET", cuerpo) {
     let respuesta;

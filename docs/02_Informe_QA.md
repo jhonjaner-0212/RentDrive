@@ -13,7 +13,7 @@
 | 7 | Ids como `abc` o `-1` llegaban a la consulta | Respuestas incoherentes | 400 con mensaje claro |
 | 8 | En la actualización parcial se podía dejar `precio_dia < precio_hora` | Datos incoherentes | Se valida el registro completo resultante |
 
-Los hallazgos 1 y 2 se reprodujeron en una base real antes de corregirlos. La migración `02_migracion_vehiculo.sql` se probó sobre el esquema antiguo.
+Los hallazgos 1 y 2 se reprodujeron en una base real antes de corregirlos. El `RentDrive.sql` integrado ya los incluye; `02_migracion_vehiculo.sql` solo agrega el `CHECK` de `estado` a las bases creadas con la versión del 22 de diciembre.
 
 ## Reglas de validación
 
@@ -36,9 +36,29 @@ Requieren la base `RentDrive` creada. Las pruebas limpian los registros que crea
 
 Errores propios que estas pruebas detectaron y se corrigieron: el botón «Limpiar filtros» no aparecía en el estado vacío, y una respuesta tardía del servidor podía reescribir un detalle ya cerrado.
 
+## Módulo de reservas
+
+**Reglas validadas en el servidor:** nombre, documento (se normalizan puntos y espacios), teléfono de 7 a 15 dígitos, correo, dirección; entre 1 y 5 vehículos sin repetir; fechas reales (rechaza el 31 de febrero), inicio no en el pasado, duración de 1 hora a 365 días, y reserva con un máximo de un año de anticipación.
+
+**Decisiones de seguridad e integridad**
+- El total lo calcula el servidor; un total enviado por el cliente se ignora.
+- Transacción con bloqueo de filas: dos personas no pueden reservar el mismo carro.
+- Un documento o correo ya registrado con **otros datos** se rechaza (409), para que nadie reserve a nombre de otro cliente.
+- Consultar una reserva exige número **y** correo; si alguno falla, el mensaje es el mismo y no se exponen documento, teléfono ni dirección.
+- El panel y el cambio de etapa exigen `ADMIN_KEY`; sin esa variable quedan deshabilitados (403).
+- El texto del cliente se escapa en el correo HTML y se inserta como texto en la página.
+
+**Hallazgo corregido durante las pruebas:** con reservas simultáneas apareció un *deadlock* ocasional (1 de cada 6 corridas devolvía 500). Se corrigió bloqueando primero el vehículo y reintentando automáticamente. Después: 15 corridas seguidas sin fallos y una prueba de estrés con 120 peticiones por 20 vehículos dio exactamente 20 reservas y 100 rechazos 409, sin errores 500.
+
+**Pruebas:** 23 nuevas en el backend (suite total: 50): validador (fechas, totales, números de reserva) e integración (reserva, correo simulado, correo caído, sin SMTP configurado, concurrencia, todo-o-nada con varios vehículos, seguridad de la consulta, etapas y liberación del vehículo).
+
+**En navegador (39 comprobaciones, 3 corridas seguidas):** formulario, validaciones, pantalla de confirmación, avance de las etapas, conflicto de disponibilidad con el formulario abierto, panel de administración y móvil. El envío se verificó contra un **servidor SMTP real de pruebas**: el correo llegó con el destinatario, el asunto, el número de reserva y el texto de los pasos.
+
 ## Pendientes y observaciones (fuera de este módulo)
 
-- `empleados.nombre_empleado` es `UNIQUE` y `documento_empleado` no: es el mismo tipo de error que tenía `marca`.
-- Al crear un alquiler no se vio que cambie el `estado` del vehículo (revisión superficial). Si no lo hace, un carro alquilado seguirá figurando como `disponible`.
+- El módulo genérico `/api/alquiler` no cambia el `estado` del vehículo; el flujo de **reservas** sí lo hace.
+- Un vehículo reservado queda `alquilado` desde ese momento, aunque las fechas sean futuras: no hay calendario de disponibilidad por fechas.
+- Las fechas se manejan en la hora local del servidor, sin zona horaria.
+- El correo requiere configurar SMTP (ver README). Sin eso la reserva funciona y la pantalla avisa que no se envió.
 - No hay autenticación: cualquiera puede crear, editar o eliminar vehículos con el API.
 - No hay paginación: con muchos vehículos convendría agregarla.

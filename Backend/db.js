@@ -13,10 +13,12 @@
 const mysql = require("mysql2/promise");
 
 const pool = mysql.createPool({
-    host: "localhost",
-    user: "root",
-    password: "",
-    database: "rentdrive",
+    // Por defecto: XAMPP local (root sin contraseña). Se puede cambiar con variables de entorno.
+    host: process.env.DB_HOST || "localhost",
+    port: Number(process.env.DB_PORT || 3306),
+    user: process.env.DB_USER || "root",
+    password: process.env.DB_PASSWORD || "",
+    database: process.env.DB_NAME || "RentDrive",
     // Si todas las conexiones están ocupadas, las nuevas peticiones esperan en cola en lugar de fallar
     waitForConnections: true,
     // Número máximo de conexiones simultáneas activas hacia MySQL

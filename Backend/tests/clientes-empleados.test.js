@@ -1,8 +1,20 @@
-// Pruebas de la API. Requieren MySQL y el servidor encendidos.
+// Pruebas de la API. Requieren MySQL encendido (el servidor lo inician ellas mismas).
 const test = require("node:test");
 const assert = require("node:assert/strict");
 
-const API = "http://localhost:3000/api";
+const app = require("../server");
+const pool = require("../db");
+
+let server, API;
+test.before(() => {
+    server = app.listen(0);
+    API = `http://127.0.0.1:${server.address().port}/api`;
+});
+test.after(async () => {
+    await new Promise((r) => server.close(r));
+    await pool.end();
+});
+
 const unico = String(Date.now()).slice(-9);
 
 const pedir = async (ruta, method = "GET", cuerpo) => {

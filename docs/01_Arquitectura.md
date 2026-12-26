@@ -14,15 +14,18 @@ Problema que resuelve: antes de alquilar, el cliente (o el empleado en mostrador
 - Ver el detalle de un vehículo.
 - Seleccionar uno o varios vehículos disponibles y ver un **total estimado** según la duración.
 - API de vehículos (listar, consultar, crear, actualizar, eliminar) con validación de datos.
+- **Reserva del vehículo**: formulario con datos del cliente y fechas, número de reserva (`RD-000123`), correo de confirmación y pantalla de seguimiento con las etapas *verificación de datos → entrega → devolución final*.
+- Consulta de la reserva por el cliente («Mi reserva») y panel del personal (`admin.html`) para avanzar las etapas.
 - Interfaz responsiva (móvil, tablet y escritorio).
 
 **Fuera del alcance**
-- Registrar el alquiler a partir de la selección, pagos, clientes y empleados (módulos de otros integrantes).
+- Pagos y la gestión de empleados (módulos de otros integrantes). La reserva usa las tablas `clientes`, `alquiler` y `vehiculo` existentes, sin modificar el controlador de alquiler.
 - Autenticación y roles.
 - Fotos reales de los vehículos (se usa una ilustración generada por marca).
-- La pantalla de administración para crear/editar vehículos: el API ya lo permite, pero no hay interfaz.
+- Pantalla para crear/editar vehículos (el API ya lo permite) y pago en línea de la reserva.
+- Inicio de sesión de clientes y personal: el panel de administración se protege solo con una clave (`ADMIN_KEY`).
 
-> La selección y el total del catálogo son **estimados** con la tarifa publicada. El valor definitivo lo calcula el módulo de alquiler.
+> El total mostrado antes de reservar es un estimado; al reservar, **el servidor recalcula el total** y ese es el valor guardado (días completos a tarifa diaria + horas sobrantes sin pasar de un día).
 
 ## 3. Arquitectura cliente-servidor
 
@@ -51,6 +54,17 @@ Problema que resuelve: antes de alquilar, el cliente (o el empleado en mostrador
 | PUT | `/api/vehiculos/:id` | Actualizar (parcial) | 200 · 400 · 404 · 409 |
 | DELETE | `/api/vehiculos/:id` | Eliminar | 200 · 404 · 409 (tiene alquileres) |
 
+### Reservas
+
+| Método | Ruta | Descripción | Respuestas |
+|---|---|---|---|
+| POST | `/api/reservas` | Crea una reserva por vehículo (todo o nada) y envía el correo | 201 · 400 · 404 · 409 |
+| GET | `/api/reservas/:numero?correo=` | El cliente consulta su reserva (número **y** correo) | 200 · 404 |
+| GET | `/api/reservas` | Lista con datos del cliente (requiere cabecera `x-admin-key`) | 200 · 401 · 403 |
+| PATCH | `/api/reservas/:numero/estado` | Avanza la etapa (requiere `x-admin-key`) | 200 · 400 · 404 · 409 |
+
+Etapas (`alquiler.estado`): `pendiente_verificacion → verificado → entregado → devuelto`; `cancelado` solo antes de la entrega. Al devolver o cancelar, el vehículo vuelve a `disponible`; al reservar pasa a `alquilado`.
+
 Valores de `orden`: `reciente` (por defecto), `precio_asc`, `precio_desc`, `marca`.
 Valores de `estado`: `disponible`, `alquilado`, `mantenimiento`.
 
@@ -64,6 +78,15 @@ Valores de `estado`: `disponible`, `alquilado`, `mantenimiento`.
 4. La base devuelve las filas y el servidor responde `200` con JSON.
 5. El navegador crea una tarjeta por vehículo y actualiza el contador. Si no hay resultados o falla la conexión, muestra un mensaje con acción (Limpiar filtros / Reintentar).
 6. «Ver detalle» pide `GET /api/vehiculos/:id` y abre el diálogo. «Seleccionar» guarda el vehículo y recalcula el total estimado.
+
+## 5.b Flujo de la reserva
+
+1. El cliente elige uno o varios vehículos disponibles y pulsa **Reservar** (desde la tarjeta/detalle o la barra de selección).
+2. Llena sus datos y las fechas. El navegador valida y el servidor vuelve a validar.
+3. El servidor, en **una transacción**: bloquea los vehículos, comprueba que sigan disponibles, registra al cliente (o reutiliza el existente), crea una reserva por vehículo con su total y marca los vehículos como `alquilado`. Si algo falla, no queda nada a medias.
+4. Confirmada la reserva, envía el correo con el número. Si el correo falla, la reserva sigue válida y la pantalla **lo informa** en lugar de afirmar que se envió.
+5. La pantalla de confirmación muestra el número y las etapas: **verificación de datos → entrega → devolución final**.
+6. El personal avanza las etapas desde `admin.html`; el cliente ve el avance con «Actualizar estado» o en «Mi reserva».
 
 ## 6. Modelo de datos del catálogo
 
@@ -79,7 +102,7 @@ vehiculo(id_vehiculo PK, marca, placa UNIQUE, modelo,
 
 ```
 RentDrive/
-├── Backend/   server.js · db.js · routes/ · controllers/ · validators/ · sql/ · tests/
-├── Frontend/  index.html · css/styles.css · js/catalogo.js
+├── Backend/   server.js · db.js · routes/ · controllers/ · validators/ · services/ (correo) · sql/ · tests/
+├── frontend/  index.html · admin.html · css/styles.css · js/catalogo.js · js/reserva.js · js/admin.js
 └── docs/      arquitectura, QA, guion del video, diagramas
 ```

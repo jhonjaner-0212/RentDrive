@@ -212,6 +212,75 @@ input:focus-visible, select:focus-visible { border-color: var(--c-primario); }
 .estimador__total strong { color: var(--c-primario); }
 .detalle__acciones { display: grid; gap: .5rem; }
 
+
+/* ---------- 9b. Reserva: formulario y pantalla de confirmación ---------- */
+body.en-reserva .seleccion { display: none; }
+.vista-reserva { padding-block: 1.5rem 3rem; max-width: 52rem; }
+.vista-reserva h1 { font-size: 1.7rem; line-height: 1.2; margin-bottom: 1rem; }
+.res-intro { color: var(--c-texto-suave); margin-bottom: 1rem; }
+.res-consulta { display: grid; gap: .9rem; background: var(--c-superficie); border: 1px solid var(--c-borde); border-radius: var(--radio); padding: 1.25rem; box-shadow: var(--sombra); }
+.res-acciones { display: grid; gap: .5rem; margin-top: 1rem; }
+
+.res-form { gap: 1.1rem; }
+.res-subtitulo { font-size: 1rem; margin-bottom: .4rem; }
+.res-vehiculos { display: grid; gap: .4rem; }
+.res-vehiculo { display: flex; justify-content: space-between; gap: 1rem; padding: .55rem .75rem; background: #f2f6ff; border: 1px solid #cddafb; border-radius: 8px; }
+.res-vehiculo__nombre { font-weight: 700; }
+.res-grupo { border: 1px solid var(--c-borde); border-radius: var(--radio); padding: .75rem 1rem 1rem; margin: 0; min-width: 0; }
+.res-grupo legend { font-weight: 700; padding-inline: .4rem; }
+.res-grid { display: grid; gap: .8rem; }
+input[type="text"], input[type="tel"], input[type="email"], input[type="datetime-local"] {
+  width: 100%; min-height: 2.75rem; padding: .5rem .75rem; color: var(--c-texto); background: #fff; border: 1px solid #b9c3d6; border-radius: 8px;
+}
+input:user-invalid { border-color: #c53030; }
+.estimador .nota { margin-top: .2rem; }
+
+.aviso { padding: .9rem 1rem; border-radius: var(--radio); margin-bottom: 1.25rem; line-height: 1.6; }
+.aviso--ok { background: var(--c-ok-fondo); color: var(--c-ok-texto); border: 1px solid #a7dbb8; font-size: 1.05rem; }
+.aviso__icono { font-size: 1.3rem; vertical-align: middle; }
+.aviso--ok strong { overflow-wrap: anywhere; }
+.aviso--alerta { display: block; background: var(--c-aviso-fondo); color: var(--c-aviso-texto); border: 1px solid #ecc98a; }
+
+.reserva { background: var(--c-superficie); border: 1px solid var(--c-borde); border-radius: var(--radio); box-shadow: var(--sombra); padding: 1.1rem; margin-bottom: 1.25rem; display: grid; gap: 1rem; }
+.reserva__cabecera { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; }
+.reserva__etiqueta { font-size: .8rem; text-transform: uppercase; letter-spacing: .5px; color: var(--c-texto-suave); }
+.reserva__numero { font-size: 1.8rem; letter-spacing: 2px; font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; color: var(--c-primario); }
+
+/* Pasos del proceso (texto + marca + estado: no dependen solo del color) */
+.pasos { display: grid; gap: 0; counter-reset: paso; }
+.paso { display: grid; grid-template-columns: 2.25rem 1fr; gap: .75rem; padding-bottom: 1.1rem; position: relative; }
+.paso:not(:last-child)::before { content: ""; position: absolute; left: 1.05rem; top: 2.25rem; bottom: .1rem; width: 2px; background: var(--c-borde); }
+.paso--hecho:not(:last-child)::before { background: #0e7a3a; }
+.paso__marca { width: 2.25rem; height: 2.25rem; border-radius: 50%; display: grid; place-items: center; font-weight: 800; border: 2px solid var(--c-borde); background: #fff; color: var(--c-texto-suave); }
+.paso--hecho .paso__marca { background: #0e7a3a; border-color: #0e7a3a; color: #fff; }
+.paso--actual .paso__marca { background: var(--c-primario); border-color: var(--c-primario); color: #fff; box-shadow: 0 0 0 4px #dbe6ff; }
+.paso__texto { display: grid; gap: .1rem; padding-top: .15rem; }
+.paso__texto span { color: var(--c-texto-suave); font-size: .92rem; }
+.paso__estado { font-size: .78rem; font-style: normal; font-weight: 700; text-transform: uppercase; letter-spacing: .4px; color: var(--c-texto-suave); }
+.paso--hecho .paso__estado { color: var(--c-ok-texto); }
+.paso--actual .paso__estado { color: var(--c-primario); }
+.paso--pendiente:not(.paso--actual) .paso__texto strong { color: var(--c-texto-suave); }
+.pasos--cancelada { opacity: .55; }
+
+/* ---------- 9c. Administración ---------- */
+.admin { padding-block: 1.5rem 3rem; }
+.admin__barra { display: grid; gap: .75rem; background: var(--c-superficie); border: 1px solid var(--c-borde); border-radius: var(--radio); padding: 1rem; margin-bottom: 1rem; }
+.tabla-scroll { overflow-x: auto; background: var(--c-superficie); border: 1px solid var(--c-borde); border-radius: var(--radio); }
+.tabla { width: 100%; border-collapse: collapse; font-size: .92rem; min-width: 52rem; }
+.tabla th, .tabla td { padding: .6rem .75rem; text-align: left; border-bottom: 1px solid var(--c-borde); vertical-align: top; }
+.tabla th { background: #f2f5fb; font-size: .8rem; text-transform: uppercase; letter-spacing: .4px; color: var(--c-texto-suave); }
+.tabla .acciones-celda { display: grid; gap: .35rem; min-width: 10rem; }
+.tabla .btn { min-height: 2.25rem; padding: .25rem .6rem; font-size: .88rem; }
+
+@media (min-width: 600px) {
+  .res-grid { grid-template-columns: 1fr 1fr; }
+  .res-ancho { grid-column: 1 / -1; }
+  .res-acciones { grid-template-columns: auto auto; justify-content: start; }
+  .res-consulta { max-width: 30rem; }
+  .admin__barra { grid-template-columns: 1fr auto auto; align-items: end; }
+}
+@media (min-width: 960px) { .vista-reserva h1 { font-size: 2.1rem; } }
+
 /* ---------- 10. Pie ---------- */
 .pie { background: var(--c-marca); color: #aab6cc; padding: 1.25rem 0; font-size: .9rem; text-align: center; }
 
@@ -246,3 +315,6 @@ input:focus-visible, select:focus-visible { border-color: var(--c-primario); }
   .presentacion { background: none; color: #000; padding: 0; }
   .presentacion p { color: #000; }
 }
+
+/* Administración: el menú pasa a otra línea si no cabe (celular) */
+.cabecera__interior--admin { flex-wrap: wrap; height: auto; }
