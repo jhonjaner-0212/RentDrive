@@ -5,12 +5,13 @@
  * de la API REST y la verificación de conexión a MySQL.
  */
 
+const path = require("path");
 const express = require("express");
 const cors = require("cors");
 const pool = require("./db");
 
 const app = express();
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
 
 // =============================================================================
 // 1. Middlewares globales
@@ -38,6 +39,9 @@ app.use("/api/alquiler", alquilerRoutes);
 
 const pagoRoutes = require("./routes/pagoRoutes");
 app.use("/api/pagos", pagoRoutes);
+
+const reservaRoutes = require("./routes/reservaRoutes");
+app.use("/api/reservas", reservaRoutes);
 
 
 // =============================================================================
@@ -67,8 +71,32 @@ app.get("/api/prueba", async (req, res) =>{
 });
 
 // =============================================================================
-// 4. Arranque del servidor
+// 4. Frontend y manejo de errores
 // =============================================================================
-app.listen(PORT, () =>{
-    console.log(`Servidor Corriendo en http://localhost:${PORT}`);
+// Las vistas se sirven en la misma URL de la API (http://localhost:3000)
+app.use(express.static(path.join(__dirname, "..", "frontend")));
+
+// Rutas /api desconocidas -> 404 en JSON
+app.use("/api", (req, res) => {
+    res.status(404).json({ error: "Ruta no encontrada" });
 });
+
+// JSON mal formado en el body -> 400 en JSON (por defecto Express responde HTML)
+app.use((err, req, res, next) => {
+    if (err.type === "entity.parse.failed") {
+        return res.status(400).json({ error: "El cuerpo de la petición no es un JSON válido" });
+    }
+    next(err);
+});
+
+// =============================================================================
+// 5. Arranque del servidor
+// =============================================================================
+// Solo escucha al ejecutarlo directamente; las pruebas importan `app` y usan otro puerto
+if (require.main === module) {
+    app.listen(PORT, () =>{
+        console.log(`Servidor Corriendo en http://localhost:${PORT}`);
+    });
+}
+
+module.exports = app;

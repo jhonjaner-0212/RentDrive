@@ -54,7 +54,8 @@ placa VARCHAR(50) NOT NULL UNIQUE,
 modelo VARCHAR(100) NOT NULL,
 precio_hora DECIMAL(10,2) NOT NULL CHECK (precio_hora > 0),
 precio_dia DECIMAL(10,2) NOT NULL CHECK (precio_dia > 0),
-estado VARCHAR(30) NOT NULL DEFAULT 'disponible'
+estado VARCHAR(30) NOT NULL DEFAULT 'disponible',
+CONSTRAINT chk_vehiculo_estado CHECK (estado IN ('disponible','alquilado','mantenimiento'))
 );
 
 -- -----------------------------------------------------------------------------

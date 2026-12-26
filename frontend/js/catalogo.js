@@ -353,7 +353,11 @@
     const btnCerrar = el("button", "btn btn--secundario", "Volver al catálogo");
     btnCerrar.type = "button";
     btnCerrar.addEventListener("click", () => refs.dlg.close());
-    acciones.append(btnSel, btnCerrar);
+    const btnReservar = el("button", "btn btn--primario", "Reservar este vehículo");
+    btnReservar.type = "button";
+    btnReservar.hidden = !disponible;
+    btnReservar.addEventListener("click", () => { refs.dlg.close(); window.RentDriveReserva.abrir([v]); });
+    acciones.append(btnReservar, btnSel, btnCerrar);
 
     refs.dlgCuerpo.replaceChildren(imagen, etiqueta, ficha, ...(disponible ? [estimador] : []), acciones);
   }
@@ -517,6 +521,23 @@
     const m = /^#vehiculo-(\d+)$/.exec(location.hash);
     if (m && !refs.dlg.open) abrirDetalle(Number(m[1]));
   }
+
+  /* ---------- Interfaz para el módulo de reservas (js/reserva.js) ---------- */
+  window.RentDrive = {
+    seleccion: () => [...estado.seleccion.values()],
+    recargar: cargarVehiculos,
+    quitar(ids) {
+      ids.forEach((id) => estado.seleccion.delete(id));
+      pintarSeleccion(); actualizarBotonesSeleccion(); guardarSeleccion();
+    },
+    // Vuelve a consultar al servidor y descarta de la selección lo que ya no esté disponible
+    async sincronizarSeleccion() {
+      const resultados = await Promise.allSettled([...estado.seleccion.keys()].map((id) => pedirJson(`${API}/${encodeURIComponent(id)}`)));
+      estado.seleccion.clear();
+      resultados.forEach((r) => { if (r.status === "fulfilled" && r.value.estado === "disponible") estado.seleccion.set(r.value.id_vehiculo, r.value); });
+      pintarSeleccion(); actualizarBotonesSeleccion(); guardarSeleccion();
+    }
+  };
 
   /* ---------- Arranque ---------- */
   async function iniciar() {

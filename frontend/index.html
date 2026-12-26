@@ -23,7 +23,8 @@
       </a>
       <nav aria-label="Principal">
         <ul class="nav">
-          <li><a href="#catalogo" aria-current="page">Catálogo</a></li>
+          <li><a href="#catalogo" id="nav-catalogo" aria-current="page">Catálogo</a></li>
+          <li><a href="#mi-reserva" id="nav-reserva">Mi reserva</a></li>
         </ul>
       </nav>
     </div>
@@ -110,12 +111,64 @@
     </div>
   </main>
 
+
+  <!-- ============ Pantalla de reserva: confirmación y seguimiento ============ -->
+  <main id="vista-reserva" class="contenedor vista-reserva" tabindex="-1" hidden>
+    <div id="res-contenido"></div>
+  </main>
+
+  <!-- ============ Formulario de reserva (diálogo nativo) ============ -->
+  <dialog id="dlg-reserva" class="dialogo" aria-labelledby="res-titulo">
+    <article class="detalle">
+      <header class="detalle__cabecera">
+        <h2 id="res-titulo">Reservar vehículo</h2>
+        <button type="button" class="btn-cerrar" id="res-cerrar" aria-label="Cerrar formulario de reserva">&times;</button>
+      </header>
+      <form id="form-reserva" class="detalle__cuerpo res-form" autocomplete="on">
+        <section aria-labelledby="res-h-veh">
+          <h3 id="res-h-veh" class="res-subtitulo">Vehículo(s) a reservar</h3>
+          <ul id="res-vehiculos" class="res-vehiculos"></ul>
+        </section>
+
+        <fieldset class="res-grupo">
+          <legend>Periodo del alquiler</legend>
+          <div class="res-grid">
+            <div class="campo"><label for="r-inicio">Recogida</label><input type="datetime-local" id="r-inicio" name="fecha_inicio" required></div>
+            <div class="campo"><label for="r-fin">Devolución</label><input type="datetime-local" id="r-fin" name="fecha_fin" required></div>
+          </div>
+        </fieldset>
+
+        <fieldset class="res-grupo">
+          <legend>Tus datos</legend>
+          <div class="res-grid">
+            <div class="campo res-ancho"><label for="r-nombre">Nombre completo</label><input type="text" id="r-nombre" name="nombre" required minlength="3" maxlength="100" autocomplete="name"></div>
+            <div class="campo"><label for="r-documento">Documento de identidad</label><input type="text" id="r-documento" name="documento" required minlength="5" maxlength="25" inputmode="numeric" autocomplete="off"></div>
+            <div class="campo"><label for="r-telefono">Teléfono</label><input type="tel" id="r-telefono" name="telefono" required minlength="7" maxlength="20" autocomplete="tel"></div>
+            <div class="campo res-ancho"><label for="r-correo">Correo electrónico</label><input type="email" id="r-correo" name="correo" required maxlength="100" autocomplete="email"></div>
+            <div class="campo res-ancho"><label for="r-direccion">Dirección</label><input type="text" id="r-direccion" name="direccion" required minlength="5" maxlength="100" autocomplete="street-address"></div>
+          </div>
+        </fieldset>
+
+        <div class="estimador"><p id="res-total" class="estimador__total" aria-live="polite"></p>
+          <p class="nota">El total lo confirma el servidor. Te enviaremos el número de reserva a tu correo.</p></div>
+
+        <div id="res-errores" class="aviso-error" role="alert" hidden></div>
+
+        <div class="detalle__acciones">
+          <button type="submit" id="res-enviar" class="btn btn--primario">Confirmar reserva</button>
+          <button type="button" id="res-cancelar" class="btn btn--secundario">Cancelar</button>
+        </div>
+      </form>
+    </article>
+  </dialog>
+
   <!-- ============ Barra de selección ============ -->
   <aside id="seleccion" class="seleccion" aria-labelledby="titulo-seleccion" hidden>
     <div class="contenedor">
       <div class="seleccion__resumen">
         <h2 id="titulo-seleccion" class="seleccion__titulo">Tu selección <span id="sel-cantidad" class="insignia">0</span></h2>
         <p class="seleccion__total">Estimado: <strong id="sel-total">$0</strong></p>
+        <button type="button" id="btn-sel-reservar" class="btn btn--primario">Reservar</button>
         <button type="button" id="btn-sel-toggle" class="btn btn--secundario" aria-expanded="false" aria-controls="sel-detalle">Ver detalle</button>
       </div>
 
@@ -177,5 +230,6 @@
   </template>
 
   <script src="js/catalogo.js" defer></script>
+  <script src="js/reserva.js" defer></script>
 </body>
 </html>

@@ -32,7 +32,12 @@
               "script": {
                 "exec": [
                   "// Datos distintos en cada ejecución para no chocar con registros anteriores",
-                  "pm.collectionVariables.set('sufijo', Date.now().toString());"
+                  "pm.collectionVariables.set('sufijo', Date.now().toString());",
+                  "// Placas con formato colombiano (ABC123), distintas en cada ejecución",
+                  "const letra = () => 'ABCDEFGHJKLMNPRSTUVWXYZ'[Math.floor(Math.random() * 23)];",
+                  "const numero = () => 100 + Math.floor(Math.random() * 900);",
+                  "pm.collectionVariables.set('placa_1', 'T' + letra() + letra() + numero());",
+                  "pm.collectionVariables.set('placa_2', 'U' + letra() + letra() + numero());"
                 ],
                 "type": "text/javascript"
               },
@@ -105,7 +110,7 @@
             "description": "Caso exitoso: crea un vehículo y guarda su id.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"marca\": \"Prueba {{sufijo}}\",\n  \"placa\": \"T{{sufijo}}\",\n  \"modelo\": \"2024\",\n  \"precio_hora\": 15000,\n  \"precio_dia\": 120000\n}",
+              "raw": "{\n  \"marca\": \"Prueba {{sufijo}}\",\n  \"placa\": \"{{placa_1}}\",\n  \"modelo\": \"2024\",\n  \"precio_hora\": 15000,\n  \"precio_dia\": 120000\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1276,7 +1281,7 @@
             "description": "Prepara otro vehículo para la petición 27.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"marca\": \"Prueba 2 {{sufijo}}\",\n  \"placa\": \"U{{sufijo}}\",\n  \"modelo\": \"2024\",\n  \"precio_hora\": 15000,\n  \"precio_dia\": 120000\n}",
+              "raw": "{\n  \"marca\": \"Prueba 2 {{sufijo}}\",\n  \"placa\": \"{{placa_2}}\",\n  \"modelo\": \"2024\",\n  \"precio_hora\": 15000,\n  \"precio_dia\": 120000\n}",
               "options": {
                 "raw": {
                   "language": "json"
